@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Consulta — Panel</title>
+    <style>
+        /* ── TOKENS ── */
+        :root {
+            --bg:           #F7F8FA;
+            --surface:      #FFFFFF;
+            --border:       #E2E6EA;
+            --accent:       #2563EB;
+            --accent-dark:  #1D4ED8;
+            --danger:       #DC2626;
+            --danger-dark:  #B91C1C;
+            --success:      #16A34A;
+            --text:         #111827;
+            --text-muted:   #6B7280;
+            --radius:       8px;
+            --shadow:       0 1px 4px rgba(0,0,0,.08);
+        }
+ 
+        /* ── RESET ── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+ 
+        /* ── LAYOUT ── */
+        .wrapper {
+            max-width: 680px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+ 
+        /* ── HEADER ── */
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: .75rem;
+        }
+ 
+        .page-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -.02em;
+        }
+ 
+        .page-header h1 span {
+            color: var(--accent);
+        }
+ 
+        /* ── CARD ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+ 
+        /* ── BUSCAR ── */
+        .search-row {
+            display: flex;
+            gap: .5rem;
+        }
+ 
+        .search-row input {
+            flex: 1;
+            padding: .5rem .75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: .95rem;
+            outline: none;
+            transition: border-color .15s;
+        }
+ 
+        .search-row input:focus {
+            border-color: var(--accent);
+        }
+ 
+        /* ── RESULTADO ── */
+        .resultado {
+            font-size: .9rem;
+            padding: .6rem .9rem;
+            border-radius: var(--radius);
+            background: #EFF6FF;
+            border-left: 3px solid var(--accent);
+            color: #1E40AF;
+        }
+ 
+        .resultado:empty { display: none; }
+ 
+        /* ── FORM ── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+ 
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: .35rem;
+        }
+ 
+        .form-group.full { grid-column: 1 / -1; }
+ 
+        label {
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+ 
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select,
+        textarea {
+            padding: .5rem .75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: .95rem;
+            font-family: inherit;
+            color: var(--text);
+            background: var(--surface);
+            outline: none;
+            transition: border-color .15s;
+            width: 100%;
+        }
+ 
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+        }
+ 
+        textarea { resize: vertical; min-height: 80px; }
+ 
+        .field-error {
+            font-size: .8rem;
+            color: var(--danger);
+            margin-top: .15rem;
+        }
+ 
+        input.is-invalid, select.is-invalid, textarea.is-invalid {
+            border-color: var(--danger);
+        }
+ 
+        /* ── ACTIONS ── */
+        .actions {
+            display: flex;
+            gap: .75rem;
+            flex-wrap: wrap;
+            padding-top: .5rem;
+        }
+ 
+        .btn {
+            padding: .55rem 1.25rem;
+            border: none;
+            border-radius: var(--radius);
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .15s, transform .1s;
+        }
+ 
+        .btn:active { transform: scale(.97); }
+ 
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+ 
+        .btn-primary:hover { background: var(--accent-dark); }
+ 
+        .btn-warning {
+            background: #F59E0B;
+            color: #fff;
+        }
+ 
+        .btn-warning:hover { background: #D97706; }
+ 
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+ 
+        .btn-danger:hover { background: var(--danger-dark); }
+ 
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+ 
+        .btn-secondary:hover { background: #E5E7EB; }
+ 
+        /* ── NAV LINK ── */
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            font-size: .88rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+ 
+        .nav-link:hover { text-decoration: underline; }
+ 
+        /* ── SECTION TITLE ── */
+        .section-title {
+            font-size: .75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--text-muted);
+            margin-bottom: .75rem;
+        }
+    </style>
+</head>
+<body>
+ 
+<div class="wrapper">
+ 
+    <!-- ENCABEZADO -->
+    <div class="page-header">
+        <h1>Consulta <span>/ Panel</span></h1>
+        <a th:href="@{/consulta/verConsultas(mascotaid=${mascotaid})}" class="nav-link">
+            ← Ver todas las consultas
+        </a>
+    </div>
+ 
+    <!-- BUSCAR CONSULTA -->
+    <div class="card">
+        <p class="section-title">Buscar consulta</p>
+        <form th:action="@{/consulta/buscarConsulta}" method="get" class="search-row">
+            <input type="hidden" name="mascotaid" th:value="${mascotaid}"/>
+            <input type="number" name="id" placeholder="ID de la consulta" min="1" required/>
+            <button type="submit" class="btn btn-secondary">Buscar</button>
+        </form>
+    </div>
+ 
+    <!-- RESULTADO -->
+    <div class="resultado" th:text="${resultado}" th:if="${resultado != null and !#strings.isEmpty(resultado)}"></div>
+ 
+    <!-- FORMULARIO PRINCIPAL -->
+    <div class="card">
+        <p class="section-title">Datos de la consulta</p>
+ 
+        <form th:action="@{/consulta/procesar}" method="post" th:object="${consulta}">
+ 
+            <!-- Campos ocultos -->
+            <input type="hidden" name="mascotaid" th:value="${mascotaid}"/>
+            <input type="hidden" name="id"        th:value="*{idConsulta}"/>
+ 
+            <div class="form-grid">
+ 
+                <!-- Tipo de consulta -->
+                <div class="form-group">
+                    <label for="tipoConsulta">Tipo de consulta</label>
+                    <select id="tipoConsulta"
+                            th:field="*{tipoConsulta}"
+                            th:classappend="${#fields.hasErrors('tipoConsulta')} ? 'is-invalid'">
+                        <option value="">— Seleccione —</option>
+                        <option th:each="tipo : ${tipoOptions}"
+                                th:value="${tipo}"
+                                th:text="${tipo}">
+                        </option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('tipoConsulta')}"
+                          th:errors="*{tipoConsulta}"></span>
+                </div>
+ 
+                <!-- Fecha -->
+                <div class="form-group">
+                    <label for="fechaConsulta">Fecha de consulta</label>
+                    <input type="date"
+                           id="fechaConsulta"
+                           th:field="*{fechaConsulta}"
+                           th:classappend="${#fields.hasErrors('fechaConsulta')} ? 'is-invalid'"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('fechaConsulta')}"
+                          th:errors="*{fechaConsulta}"></span>
+                </div>
+ 
+                <!-- Costo -->
+                <div class="form-group">
+                    <label for="costoTotal">Costo total</label>
+                    <input type="number"
+                           id="costoTotal"
+                           step="0.01"
+                           min="0"
+                           th:field="*{costoTotal}"
+                           th:classappend="${#fields.hasErrors('costoTotal')} ? 'is-invalid'"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('costoTotal')}"
+                          th:errors="*{costoTotal}"></span>
+                </div>
+ 
+                <!-- Estado -->
+                <div class="form-group">
+                    <label for="estadoConsulta">Estado</label>
+                    <select id="estadoConsulta"
+                            th:field="*{estadoConsulta}"
+                            th:classappend="${#fields.hasErrors('estadoConsulta')} ? 'is-invalid'">
+                        <option value="">— Seleccione —</option>
+                        <option th:each="estado : ${estadoOptions}"
+                                th:value="${estado}"
+                                th:text="${estado}">
+                        </option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('estadoConsulta')}"
+                          th:errors="*{estadoConsulta}"></span>
+                </div>
+ 
+                <!-- Diagnóstico -->
+                <div class="form-group full">
+                    <label for="diagnostico">Diagnóstico</label>
+                    <textarea id="diagnostico"
+                              th:field="*{diagnostico}"
+                              th:classappend="${#fields.hasErrors('diagnostico')} ? 'is-invalid'"
+                              placeholder="Descripción del diagnóstico (mín. 10 caracteres)"></textarea>
+                    <span class="field-error" th:if="${#fields.hasErrors('diagnostico')}"
+                          th:errors="*{diagnostico}"></span>
+                </div>
+ 
+            </div>
+ 
+            <!-- BOTONES -->
+            <div class="actions">
+ 
+                <!-- Botón Ingresar -->
+                <button th:if="${botonIngresar}"
+                        type="submit"
+                        name="accion"
+                        value="ingresar"
+                        class="btn btn-primary">
+                    Registrar consulta
+                </button>
+ 
+                <!-- Botones Editar / Eliminar -->
+                <button th:if="${editarYeliminar}"
+                        type="submit"
+                        name="accion"
+                        value="editar"
+                        class="btn btn-warning">
+                    Guardar cambios
+                </button>
+ 
+                <button th:if="${editarYeliminar}"
+                        type="submit"
+                        name="accion"
+                        value="eliminar"
+                        class="btn btn-danger"
+                        onclick="return confirm('¿Eliminar esta consulta?')">
+                    Eliminar
+                </button>
+ 
+            </div>
+ 
+        </form>
+    </div>
+ 
+    <!-- NAVEGACIÓN INFERIOR -->
+    <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+        <a th:href="@{/mascota/panel(id=${mascotaid})}" class="nav-link">← Volver a la mascota</a>
+        <a th:href="@{/}"                               class="nav-link">Inicio</a>
+    </div>
+ 
+</div>
+ 
+</body>
+</html>
+ 

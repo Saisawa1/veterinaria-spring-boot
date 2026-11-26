@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Clínica Veterinaria</title>
+    <style>
+        :root {
+            --bg:          #F7F8FA;
+            --surface:     #FFFFFF;
+            --border:      #E2E6EA;
+            --accent:      #2563EB;
+            --accent-dark: #1D4ED8;
+            --text:        #111827;
+            --text-muted:  #6B7280;
+            --radius:      8px;
+            --shadow:      0 1px 4px rgba(0,0,0,.08);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            gap: 2rem;
+        }
+
+        /* ── HERO ── */
+        .hero {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .75rem;
+        }
+
+        .hero-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--accent);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -.03em;
+            color: var(--text);
+        }
+
+        .hero h1 span { color: var(--accent); }
+
+        .hero p {
+            font-size: 1rem;
+            color: var(--text-muted);
+            max-width: 360px;
+            line-height: 1.6;
+        }
+
+        /* ── GRID DE MÓDULOS ── */
+        .modules {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            width: 100%;
+            max-width: 680px;
+        }
+
+        .module-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem 1.25rem;
+            text-decoration: none;
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            gap: .6rem;
+            transition: box-shadow .15s, border-color .15s, transform .1s;
+        }
+
+        .module-card:hover {
+            border-color: #BFDBFE;
+            box-shadow: 0 4px 16px rgba(37,99,235,.12);
+            transform: translateY(-2px);
+        }
+
+        .module-icon {
+            font-size: 1.75rem;
+            line-height: 1;
+        }
+
+        .module-label {
+            font-size: .75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--text-muted);
+        }
+
+        .module-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .module-desc {
+            font-size: .85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .module-arrow {
+            font-size: .9rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin-top: auto;
+            padding-top: .5rem;
+        }
+
+        /* ── FOOTER ── */
+        .footer {
+            font-size: .8rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HERO -->
+    <div class="hero">
+        <div class="hero-icon">🐾</div>
+        <h1>Clínica <span>Veterinaria</span></h1>
+        <p>Gestiona mascotas, historiales médicos, consultas y veterinarios desde un solo lugar.</p>
+    </div>
+
+    <!-- MÓDULOS -->
+    <div class="modules">
+
+        <a th:href="@{/mascota/lista}" class="module-card">
+            <span class="module-icon">🐶</span>
+            <span class="module-label">Módulo</span>
+            <span class="module-title">Mascotas</span>
+            <span class="module-desc">Registra, busca y administra todas las mascotas de la clínica.</span>
+            <span class="module-arrow">Ver lista →</span>
+        </a>
+
+        <a th:href="@{/mascota/panel}" class="module-card">
+            <span class="module-icon">📋</span>
+            <span class="module-label">Módulo</span>
+            <span class="module-title">Historial médico</span>
+            <span class="module-desc">Consulta alergias, peso y observaciones clínicas de cada paciente.</span>
+            <span class="module-arrow">Ir al panel →</span>
+        </a>
+
+        <a th:href="@{/mascota/panel}" class="module-card">
+            <span class="module-icon">🩺</span>
+            <span class="module-label">Módulo</span>
+            <span class="module-title">Consultas</span>
+            <span class="module-desc">Registra diagnósticos, costos y estados de cada consulta médica.</span>
+            <span class="module-arrow">Ir al panel →</span>
+        </a>
+
+        <a th:href="@{/mascota/panel}" class="module-card">
+            <span class="module-icon">👨‍⚕️</span>
+            <span class="module-label">Módulo</span>
+            <span class="module-title">Veterinarios</span>
+            <span class="module-desc">Asigna veterinarios por especialidad a cada mascota registrada.</span>
+            <span class="module-arrow">Ir al panel →</span>
+        </a>
+
+    </div>
+
+    <p class="footer">Sistema de gestión · Clínica Veterinaria</p>
+
+</body>
+</html>

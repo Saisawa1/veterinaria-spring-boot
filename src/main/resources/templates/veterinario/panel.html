@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Veterinario — Panel</title>
+    <style>
+        :root {
+            --bg:           #F7F8FA;
+            --surface:      #FFFFFF;
+            --border:       #E2E6EA;
+            --accent:       #2563EB;
+            --accent-dark:  #1D4ED8;
+            --danger:       #DC2626;
+            --danger-dark:  #B91C1C;
+            --success:      #16A34A;
+            --text:         #111827;
+            --text-muted:   #6B7280;
+            --radius:       8px;
+            --shadow:       0 1px 4px rgba(0,0,0,.08);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .wrapper {
+            max-width: 680px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: .75rem;
+        }
+
+        .page-header h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; }
+        .page-header h1 span { color: var(--accent); }
+
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            font-size: .88rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .nav-link:hover { text-decoration: underline; }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+
+        .section-title {
+            font-size: .75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--text-muted);
+            margin-bottom: .75rem;
+        }
+
+        .search-row { display: flex; gap: .5rem; }
+
+        .search-row input {
+            flex: 1;
+            padding: .5rem .75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: .95rem;
+            outline: none;
+            transition: border-color .15s;
+        }
+
+        .search-row input:focus { border-color: var(--accent); }
+
+        .resultado {
+            font-size: .9rem;
+            padding: .6rem .9rem;
+            border-radius: var(--radius);
+            background: #EFF6FF;
+            border-left: 3px solid var(--accent);
+            color: #1E40AF;
+        }
+
+        /* ── ASIGNAR EXISTENTE ── */
+        .asignar-row { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+        .asignar-row select {
+            flex: 1;
+            padding: .5rem .75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: .9rem;
+            outline: none;
+            transition: border-color .15s;
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .asignar-row select:focus { border-color: var(--accent); }
+
+        /* ── CHIPS ASIGNADOS ── */
+        .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            padding: .3rem .75rem;
+            background: #EFF6FF;
+            border: 1px solid #BFDBFE;
+            border-radius: 99px;
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .chips-empty {
+            font-size: .88rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* ── FORM ── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group { display: flex; flex-direction: column; gap: .35rem; }
+        .form-group.full { grid-column: 1 / -1; }
+
+        label {
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        input[type="text"],
+        select {
+            padding: .5rem .75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: .95rem;
+            font-family: inherit;
+            color: var(--text);
+            background: var(--surface);
+            outline: none;
+            transition: border-color .15s;
+            width: 100%;
+        }
+
+        input:focus, select:focus { border-color: var(--accent); }
+
+        .field-error { font-size: .8rem; color: var(--danger); margin-top: .15rem; }
+        input.is-invalid, select.is-invalid { border-color: var(--danger); }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            padding: .4rem 0;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            width: 1rem;
+            height: 1rem;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .actions { display: flex; gap: .75rem; flex-wrap: wrap; padding-top: .5rem; }
+
+        .btn {
+            padding: .55rem 1.25rem;
+            border: none;
+            border-radius: var(--radius);
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .15s, transform .1s;
+        }
+
+        .btn:active { transform: scale(.97); }
+
+        .btn-primary  { background: var(--accent);  color: #fff; }
+        .btn-primary:hover  { background: var(--accent-dark); }
+
+        .btn-warning  { background: #F59E0B; color: #fff; }
+        .btn-warning:hover  { background: #D97706; }
+
+        .btn-danger   { background: var(--danger);  color: #fff; }
+        .btn-danger:hover   { background: var(--danger-dark); }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover { background: #E5E7EB; }
+
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-success:hover { background: #15803D; }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+    <!-- ENCABEZADO -->
+    <div class="page-header">
+        <h1>Veterinario <span>/ Panel</span></h1>
+        <a th:href="@{/veterinario/verVeterinarios(mascotaid=${mascotaid})}" class="nav-link">
+            ← Ver todos los veterinarios
+        </a>
+    </div>
+
+    <!-- BUSCAR VETERINARIO -->
+    <div class="card">
+        <p class="section-title">Buscar veterinario asignado</p>
+        <form th:action="@{/veterinario/buscarVeterinario}" method="get" class="search-row">
+            <input type="hidden" name="mascotaid" th:value="${mascotaid}"/>
+            <input type="number" name="id" placeholder="ID del veterinario" min="1" required/>
+            <button type="submit" class="btn btn-secondary">Buscar</button>
+        </form>
+    </div>
+
+    <!-- RESULTADO -->
+    <div class="resultado"
+         th:if="${resultado != null and !#strings.isEmpty(resultado)}"
+         th:text="${resultado}">
+    </div>
+
+    <!-- VETERINARIOS ASIGNADOS -->
+    <div class="card">
+        <p class="section-title">Veterinarios asignados a esta mascota</p>
+        <div class="chips" th:if="${veterinariosAsignados != null and !veterinariosAsignados.isEmpty()}">
+            <span class="chip"
+                  th:each="v : ${veterinariosAsignados}"
+                  th:text="'#' + ${v.idVeterinario} + ' — ' + ${v.nombreCompleto}">
+            </span>
+        </div>
+        <p class="chips-empty"
+           th:if="${veterinariosAsignados == null or veterinariosAsignados.isEmpty()}">
+            Ningún veterinario asignado aún.
+        </p>
+    </div>
+
+    <!-- ASIGNAR VETERINARIO EXISTENTE -->
+    <div class="card">
+        <p class="section-title">Asignar veterinario existente</p>
+        <form th:action="@{/veterinario/asignar}" method="post" class="asignar-row">
+            <input type="hidden" name="mascotaid" th:value="${mascotaid}"/>
+            <select name="vetId" required>
+                <option value="">— Seleccione un veterinario —</option>
+                <option th:each="v : ${todosVeterinarios}"
+                        th:value="${v.idVeterinario}"
+                        th:text="'#' + ${v.idVeterinario} + ' — ' + ${v.nombreCompleto}">
+                </option>
+            </select>
+            <button type="submit" class="btn btn-success">Asignar</button>
+        </form>
+    </div>
+
+    <!-- FORMULARIO CREAR / EDITAR VETERINARIO -->
+    <div class="card">
+        <p class="section-title">Datos del veterinario</p>
+
+        <form th:action="@{/veterinario/procesar}" method="post" th:object="${veterinario}">
+
+            <input type="hidden" name="mascotaid" th:value="${mascotaid}"/>
+            <input type="hidden" name="id"        th:value="*{idVeterinario}"/>
+
+            <div class="form-grid">
+
+                <!-- Nombre -->
+                <div class="form-group full">
+                    <label for="nombreCompleto">Nombre completo</label>
+                    <input type="text"
+                           id="nombreCompleto"
+                           th:field="*{nombreCompleto}"
+                           th:classappend="${#fields.hasErrors('nombreCompleto')} ? 'is-invalid'"
+                           placeholder="Ej: Dr. Carlos Pérez"/>
+                    <span class="field-error"
+                          th:if="${#fields.hasErrors('nombreCompleto')}"
+                          th:errors="*{nombreCompleto}"></span>
+                </div>
+
+                <!-- Especialidad -->
+                <div class="form-group">
+                    <label for="especialidad">Especialidad</label>
+                    <select id="especialidad"
+                            th:field="*{especialidad}"
+                            th:classappend="${#fields.hasErrors('especialidad')} ? 'is-invalid'">
+                        <option value="">— Seleccione —</option>
+                        <option th:each="e : ${especialidadOptions}"
+                                th:value="${e}"
+                                th:text="${e}">
+                        </option>
+                    </select>
+                    <span class="field-error"
+                          th:if="${#fields.hasErrors('especialidad')}"
+                          th:errors="*{especialidad}"></span>
+                </div>
+
+                <!-- Licencia -->
+                <div class="form-group">
+                    <label for="numeroLicencia">Número de licencia</label>
+                    <input type="text"
+                           id="numeroLicencia"
+                           th:field="*{numeroLicencia}"
+                           th:classappend="${#fields.hasErrors('numeroLicencia')} ? 'is-invalid'"
+                           placeholder="Ej: VET-2024-001"/>
+                    <span class="field-error"
+                          th:if="${#fields.hasErrors('numeroLicencia')}"
+                          th:errors="*{numeroLicencia}"></span>
+                </div>
+
+                <!-- Teléfono -->
+                <div class="form-group">
+                    <label for="telefono">Teléfono</label>
+                    <input type="text"
+                           id="telefono"
+                           th:field="*{telefono}"
+                           th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'"
+                           placeholder="Ej: 3001234567"/>
+                    <span class="field-error"
+                          th:if="${#fields.hasErrors('telefono')}"
+                          th:errors="*{telefono}"></span>
+                </div>
+
+                <!-- Disponible -->
+                <div class="form-group full">
+                    <label>Disponibilidad</label>
+                    <div class="checkbox-row">
+                        <input type="checkbox"
+                               id="disponible"
+                               th:field="*{disponible}"/>
+                        <span>Disponible para consultas</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- BOTONES -->
+            <div class="actions">
+
+                <button th:if="${botonIngresar}"
+                        type="submit"
+                        name="accion"
+                        value="ingresar"
+                        class="btn btn-primary">
+                    Registrar veterinario
+                </button>
+
+                <button th:if="${editarYeliminar}"
+                        type="submit"
+                        name="accion"
+                        value="editar"
+                        class="btn btn-warning">
+                    Guardar cambios
+                </button>
+
+                <button th:if="${editarYeliminar}"
+                        type="submit"
+                        name="accion"
+                        value="eliminar"
+                        class="btn btn-danger"
+                        onclick="return confirm('¿Eliminar este veterinario?')">
+                    Eliminar
+                </button>
+
+            </div>
+
+        </form>
+    </div>
+
+    <!-- NAVEGACIÓN INFERIOR -->
+    <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+        <a th:href="@{/mascota/panel(id=${mascotaid})}" class="nav-link">← Volver a la mascota</a>
+        <a th:href="@{/}"                               class="nav-link">Inicio</a>
+    </div>
+
+</div>
+
+</body>
+</html>

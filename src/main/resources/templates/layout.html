@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+               xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${pageTitle} ?: 'Clínica Veterinaria'">Clínica Veterinaria</title>
+    <style>
+        /* ── TOKENS GLOBALES ── */
+        :root {
+            --bg:          #F7F8FA;
+            --surface:     #FFFFFF;
+            --border:      #E2E6EA;
+            --accent:      #2563EB;
+            --accent-dark: #1D4ED8;
+            --danger:      #DC2626;
+            --danger-dark: #B91C1C;
+            --text:        #111827;
+            --text-muted:  #6B7280;
+            --radius:      8px;
+            --shadow:      0 1px 4px rgba(0,0,0,.08);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── TOPBAR ── */
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 1.5rem;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 1rem;
+            color: var(--text);
+            letter-spacing: -.01em;
+        }
+
+        .topbar-brand span { color: var(--accent); }
+
+        .topbar-nav {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .topbar-nav a {
+            font-size: .88rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color .15s;
+        }
+
+        .topbar-nav a:hover { color: var(--accent); }
+
+        /* ── CONTENIDO ── */
+        .main-content {
+            flex: 1;
+            padding: 2rem 1rem;
+        }
+
+        /* ── FOOTER ── */
+        .site-footer {
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+            padding: 1rem 1.5rem;
+            text-align: center;
+            font-size: .8rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOPBAR -->
+    <header class="topbar" th:fragment="topbar">
+        <a th:href="@{/}" class="topbar-brand">
+            🐾 Clínica <span>Veterinaria</span>
+        </a>
+        <nav class="topbar-nav">
+            <a th:href="@{/mascota/lista}">Mascotas</a>
+            <a th:href="@{/mascota/panel}">Historial</a>
+            <a th:href="@{/mascota/panel}">Consultas</a>
+            <a th:href="@{/mascota/panel}">Veterinarios</a>
+        </nav>
+    </header>
+
+    <!-- SLOT DE CONTENIDO -->
+    <main class="main-content" th:fragment="content">
+        <!-- Cada vista reemplaza este bloque -->
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer" th:fragment="footer">
+        Sistema de gestión · Clínica Veterinaria
+    </footer>
+
+</body>
+</html>

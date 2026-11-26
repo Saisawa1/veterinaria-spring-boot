@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Historial Médico — Panel</title>
+    <style>
+        /* ── TOKENS ── */
+        :root {
+            --bg:           #F7F8FA;
+            --surface:      #FFFFFF;
+            --border:       #E2E6EA;
+            --accent:       #2563EB;
+            --accent-dark:  #1D4ED8;
+            --danger:       #DC2626;
+            --danger-dark:  #B91C1C;
+            --text:         #111827;
+            --text-muted:   #6B7280;
+            --radius:       8px;
+            --shadow:       0 1px 4px rgba(0,0,0,.08);
+        }
+ 
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+ 
+        /* ── LAYOUT ── */
+        .wrapper {
+            max-width: 680px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+ 
+        /* ── HEADER ── */
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: .75rem;
+        }
+ 
+        .page-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -.02em;
+        }
+ 
+        .page-header h1 span { color: var(--accent); }
+ 
+        /* ── NAV LINK ── */
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            font-size: .88rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+ 
+        .nav-link:hover { text-decoration: underline; }
+ 
+        /* ── RESULTADO ── */
+        .resultado {
+            font-size: .9rem;
+            padding: .6rem .9rem;
+            border-radius: var(--radius);
+            background: #EFF6FF;
+            border-left: 3px solid var(--accent);
+            color: #1E40AF;
+        }
+ 
+        /* ── CARD ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+ 
+        /* ── SECTION TITLE ── */
+        .section-title {
+            font-size: .75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--text-muted);
+            margin-bottom: .75rem;
+        }
+ 
+        /* ── FORM ── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+ 
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: .35rem;
+        }
+ 
+        .form-group.full { grid-column: 1 / -1; }
+ 
+        label {
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+ 
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        textarea {
+            padding: .5rem .75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: .95rem;
+            font-family: inherit;
+            color: var(--text);
+            background: var(--surface);
+            outline: none;
+            transition: border-color .15s;
+            width: 100%;
+        }
+ 
+        input:focus, textarea:focus { border-color: var(--accent); }
+ 
+        textarea { resize: vertical; min-height: 80px; }
+ 
+        .field-error {
+            font-size: .8rem;
+            color: var(--danger);
+            margin-top: .15rem;
+        }
+ 
+        input.is-invalid, textarea.is-invalid {
+            border-color: var(--danger);
+        }
+ 
+        /* ── ACCIONES ── */
+        .actions {
+            display: flex;
+            gap: .75rem;
+            flex-wrap: wrap;
+            padding-top: .75rem;
+        }
+ 
+        .btn {
+            padding: .55rem 1.25rem;
+            border: none;
+            border-radius: var(--radius);
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .15s, transform .1s;
+        }
+ 
+        .btn:active { transform: scale(.97); }
+ 
+        .btn-primary  { background: var(--accent);  color: #fff; }
+        .btn-primary:hover  { background: var(--accent-dark); }
+ 
+        .btn-warning  { background: #F59E0B; color: #fff; }
+        .btn-warning:hover  { background: #D97706; }
+ 
+        .btn-danger   { background: var(--danger);  color: #fff; }
+        .btn-danger:hover   { background: var(--danger-dark); }
+ 
+        /* ── BADGE HISTORIAL ── */
+        .badge-historial {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            padding: .35rem .8rem;
+            border-radius: 99px;
+            font-size: .8rem;
+            font-weight: 600;
+        }
+ 
+        .badge-existe {
+            background: #DCFCE7;
+            color: #166534;
+        }
+ 
+        .badge-nuevo {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+    </style>
+</head>
+<body>
+ 
+<div class="wrapper">
+ 
+    <!-- ENCABEZADO -->
+    <div class="page-header">
+        <h1>Historial <span>/ Panel</span></h1>
+        <a th:href="@{/mascota/panel(id=${mascotaid})}" class="nav-link">← Volver a la mascota</a>
+    </div>
+ 
+    <!-- BADGE ESTADO HISTORIAL -->
+    <div>
+        <span class="badge-historial badge-existe" th:if="${historial.idHistorial != null}">
+            ✓ Historial existente — ID: <strong th:text="${historial.idHistorial}">0</strong>
+        </span>
+        <span class="badge-historial badge-nuevo" th:if="${historial.idHistorial == null}">
+            ✦ Sin historial médico registrado
+        </span>
+    </div>
+ 
+    <!-- RESULTADO -->
+    <div class="resultado"
+         th:if="${resultado != null and !#strings.isEmpty(resultado)}"
+         th:text="${resultado}">
+    </div>
+ 
+    <!-- FORMULARIO -->
+    <div class="card">
+        <p class="section-title">Datos del historial médico</p>
+ 
+        <form th:action="@{/historial/procesar}" method="post" th:object="${historial}">
+ 
+            <!-- Campos ocultos -->
+            <input type="hidden" name="mascotaid" th:value="${mascotaid}"/>
+            <input type="hidden"    th:field="*{idHistorial}"/>
+ 
+            <div class="form-grid">
+ 
+                <!-- Fecha de apertura -->
+                <div class="form-group">
+                    <label for="fechaApertura">Fecha de apertura</label>
+                    <input type="date"
+                           id="fechaApertura"
+                           th:field="*{fechaApertura}"
+                           th:classappend="${#fields.hasErrors('fechaApertura')} ? 'is-invalid'"/>
+                    <span class="field-error"
+                          th:if="${#fields.hasErrors('fechaApertura')}"
+                          th:errors="*{fechaApertura}"></span>
+                </div>
+ 
+                <!-- Peso -->
+                <div class="form-group">
+                    <label for="pesoKg">Peso (kg)</label>
+                    <input type="number"
+                           id="pesoKg"
+                           step="0.01"
+                           min="0.1"
+                           max="500"
+                           th:field="*{pesoKg}"
+                           th:classappend="${#fields.hasErrors('pesoKg')} ? 'is-invalid'"
+                           placeholder="Ej: 12.5"/>
+                    <span class="field-error"
+                          th:if="${#fields.hasErrors('pesoKg')}"
+                          th:errors="*{pesoKg}"></span>
+                </div>
+ 
+                <!-- Alergias -->
+                <div class="form-group full">
+                    <label for="alergias">Alergias</label>
+                    <input type="text"
+                           id="alergias"
+                           th:field="*{alergias}"
+                           th:classappend="${#fields.hasErrors('alergias')} ? 'is-invalid'"
+                           placeholder="Ej: Polen, ácaros — o escriba 'Ninguna'"/>
+                    <span class="field-error"
+                          th:if="${#fields.hasErrors('alergias')}"
+                          th:errors="*{alergias}"></span>
+                </div>
+ 
+                <!-- Observaciones -->
+                <div class="form-group full">
+                    <label for="observaciones">Observaciones</label>
+                    <textarea id="observaciones"
+                              th:field="*{observaciones}"
+                              th:classappend="${#fields.hasErrors('observaciones')} ? 'is-invalid'"
+                              placeholder="Observaciones clínicas relevantes (mín. 10 caracteres)"></textarea>
+                    <span class="field-error"
+                          th:if="${#fields.hasErrors('observaciones')}"
+                          th:errors="*{observaciones}"></span>
+                </div>
+ 
+            </div>
+ 
+            <!-- BOTONES -->
+            <div class="actions">
+ 
+                <!-- Registrar -->
+                <button th:if="${botonIngresar}"
+                        type="submit"
+                        name="accion"
+                        value="ingresar"
+                        class="btn btn-primary">
+                    Registrar historial
+                </button>
+ 
+                <!-- Editar -->
+                <button th:if="${editarYeliminar}"
+                        type="submit"
+                        name="accion"
+                        value="editar"
+                        class="btn btn-warning">
+                    Guardar cambios
+                </button>
+ 
+                <!-- Eliminar -->
+                <button th:if="${editarYeliminar}"
+                        type="submit"
+                        name="accion"
+                        value="eliminar"
+                        class="btn btn-danger"
+                        onclick="return confirm('¿Eliminar el historial médico de esta mascota?')">
+                    Eliminar
+                </button>
+ 
+            </div>
+ 
+        </form>
+    </div>
+ 
+    <!-- NAVEGACIÓN INFERIOR -->
+    <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+        <a th:href="@{/consulta/verConsultas(mascotaid=${mascotaid})}" class="nav-link">Ver consultas</a>
+        <a th:href="@{/mascota/lista}"                                 class="nav-link">Listado de mascotas</a>
+        <a th:href="@{/}"                                              class="nav-link">Inicio</a>
+    </div>
+ 
+</div>
+ 
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Veterinarios — Lista</title>
+    <style>
+        :root {
+            --bg:          #F7F8FA;
+            --surface:     #FFFFFF;
+            --border:      #E2E6EA;
+            --accent:      #2563EB;
+            --accent-dark: #1D4ED8;
+            --text:        #111827;
+            --text-muted:  #6B7280;
+            --radius:      8px;
+            --shadow:      0 1px 4px rgba(0,0,0,.08);
+
+            --disp-bg:  #DCFCE7;
+            --disp-t:   #166534;
+            --nodip-bg: #FEE2E2;
+            --nodip-t:  #991B1B;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .wrapper {
+            max-width: 960px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: .75rem;
+        }
+
+        .page-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -.02em;
+        }
+
+        .page-header h1 span { color: var(--accent); }
+
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            font-size: .88rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .nav-link:hover { text-decoration: underline; }
+
+        .btn-nueva {
+            padding: .5rem 1.1rem;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius);
+            font-size: .88rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background .15s;
+        }
+
+        .btn-nueva:hover { background: var(--accent-dark); }
+
+        .resultado {
+            font-size: .9rem;
+            padding: .6rem .9rem;
+            border-radius: var(--radius);
+            background: #EFF6FF;
+            border-left: 3px solid var(--accent);
+            color: #1E40AF;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .9rem;
+        }
+
+        thead { background: #F1F5F9; }
+
+        thead th {
+            padding: .75rem 1rem;
+            text-align: left;
+            font-size: .75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background .1s;
+        }
+
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: #F8FAFC; }
+
+        tbody td {
+            padding: .75rem 1rem;
+            vertical-align: middle;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: .25rem .6rem;
+            border-radius: 99px;
+            font-size: .75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .badge-disp   { background: var(--disp-bg);  color: var(--disp-t); }
+        .badge-nodisp { background: var(--nodip-bg); color: var(--nodip-t); }
+
+        .btn-ver {
+            padding: .35rem .8rem;
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--accent);
+            background: #EFF6FF;
+            border: 1px solid #BFDBFE;
+            border-radius: var(--radius);
+            text-decoration: none;
+            transition: background .15s;
+            white-space: nowrap;
+        }
+
+        .btn-ver:hover { background: #DBEAFE; }
+
+        .empty {
+            padding: 3rem 1.5rem;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .empty p { font-size: .95rem; margin-top: .5rem; }
+
+        .mascota-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            padding: .3rem .75rem;
+            background: #EFF6FF;
+            border: 1px solid #BFDBFE;
+            border-radius: 99px;
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+    <!-- ENCABEZADO -->
+    <div class="page-header">
+        <h1>Veterinarios <span>/ Lista</span></h1>
+        <div style="display:flex; gap:.75rem; align-items:center; flex-wrap:wrap;">
+            <a th:href="@{/veterinario/ingresar(id=${mascotaid})}" class="btn-nueva">+ Nuevo veterinario</a>
+            <a th:href="@{/mascota/panel(id=${mascotaid})}"        class="nav-link">← Volver a la mascota</a>
+        </div>
+    </div>
+
+    <!-- CHIP MASCOTA -->
+    <div th:if="${mascota != null and mascota.idMascota != null}">
+        <span class="mascota-chip">
+            🐾 <span th:text="${mascota.nombre}">Nombre</span>
+            &nbsp;·&nbsp; ID <span th:text="${mascota.idMascota}">0</span>
+        </span>
+    </div>
+
+    <!-- RESULTADO -->
+    <div class="resultado"
+         th:if="${resultado != null and !#strings.isEmpty(resultado)}"
+         th:text="${resultado}">
+    </div>
+
+    <!-- TABLA -->
+    <div class="card">
+
+        <table th:if="${veterinarios != null and !veterinarios.isEmpty()}">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Especialidad</th>
+                    <th>Licencia</th>
+                    <th>Teléfono</th>
+                    <th>Disponible</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="v : ${veterinarios}">
+                    <td th:text="${v.idVeterinario}">1</td>
+                    <td th:text="${v.nombreCompleto}">Dr. Pérez</td>
+                    <td th:text="${v.especialidad}">CIRUGIA</td>
+                    <td th:text="${v.numeroLicencia}">VET-001</td>
+                    <td th:text="${v.telefono}">3001234567</td>
+                    <td>
+                        <span class="badge"
+                              th:text="${v.disponible} ? 'Disponible' : 'No disponible'"
+                              th:classappend="${v.disponible} ? 'badge-disp' : 'badge-nodisp'">
+                            Disponible
+                        </span>
+                    </td>
+                    <td>
+                        <a th:href="@{/veterinario/buscarVeterinario(mascotaid=${mascotaid}, id=${v.idVeterinario})}"
+                           class="btn-ver">Ver</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="empty" th:if="${veterinarios == null or veterinarios.isEmpty()}">
+            <svg width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="#CBD5E1" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+            </svg>
+            <p>Esta mascota no tiene veterinarios asignados.</p>
+        </div>
+
+    </div>
+
+    <!-- NAVEGACIÓN INFERIOR -->
+    <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+        <a th:href="@{/mascota/lista}" class="nav-link">← Listado de mascotas</a>
+        <a th:href="@{/}"             class="nav-link">Inicio</a>
+    </div>
+
+</div>
+
+</body>
+</html>

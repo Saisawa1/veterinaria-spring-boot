@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Mascota — Panel</title>
+    <style>
+        /* ── TOKENS ── */
+        :root {
+            --bg:           #F7F8FA;
+            --surface:      #FFFFFF;
+            --border:       #E2E6EA;
+            --accent:       #2563EB;
+            --accent-dark:  #1D4ED8;
+            --danger:       #DC2626;
+            --danger-dark:  #B91C1C;
+            --text:         #111827;
+            --text-muted:   #6B7280;
+            --radius:       8px;
+            --shadow:       0 1px 4px rgba(0,0,0,.08);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        /* ── LAYOUT ── */
+        .wrapper {
+            max-width: 680px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        /* ── HEADER ── */
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: .75rem;
+        }
+
+        .page-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -.02em;
+        }
+
+        .page-header h1 span { color: var(--accent); }
+
+        /* ── NAV LINK ── */
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            font-size: .88rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .nav-link:hover { text-decoration: underline; }
+
+        /* ── CARD ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+
+        /* ── SECTION TITLE ── */
+        .section-title {
+            font-size: .75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--text-muted);
+            margin-bottom: .75rem;
+        }
+
+        /* ── BUSCAR ── */
+        .search-row {
+            display: flex;
+            gap: .5rem;
+        }
+
+        .search-row input {
+            flex: 1;
+            padding: .5rem .75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: .95rem;
+            outline: none;
+            transition: border-color .15s;
+        }
+
+        .search-row input:focus { border-color: var(--accent); }
+
+        /* ── RESULTADO ── */
+        .resultado {
+            font-size: .9rem;
+            padding: .6rem .9rem;
+            border-radius: var(--radius);
+            background: #EFF6FF;
+            border-left: 3px solid var(--accent);
+            color: #1E40AF;
+        }
+
+        /* ── FORM ── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: .35rem;
+        }
+
+        .form-group.full { grid-column: 1 / -1; }
+
+        label {
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            padding: .5rem .75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: .95rem;
+            font-family: inherit;
+            color: var(--text);
+            background: var(--surface);
+            outline: none;
+            transition: border-color .15s;
+            width: 100%;
+        }
+
+        input:focus, select:focus { border-color: var(--accent); }
+
+        .field-error {
+            font-size: .8rem;
+            color: var(--danger);
+            margin-top: .15rem;
+        }
+
+        input.is-invalid, select.is-invalid {
+            border-color: var(--danger);
+        }
+
+        /* ── CHECKBOX ACTIVO ── */
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            padding: .4rem 0;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            width: 1rem;
+            height: 1rem;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .checkbox-row span {
+            font-size: .9rem;
+            color: var(--text);
+        }
+
+        /* ── ACCIONES ── */
+        .actions {
+            display: flex;
+            gap: .75rem;
+            flex-wrap: wrap;
+            padding-top: .5rem;
+        }
+
+        .btn {
+            padding: .55rem 1.25rem;
+            border: none;
+            border-radius: var(--radius);
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .15s, transform .1s;
+        }
+
+        .btn:active { transform: scale(.97); }
+
+        .btn-primary  { background: var(--accent);  color: #fff; }
+        .btn-primary:hover  { background: var(--accent-dark); }
+
+        .btn-warning  { background: #F59E0B; color: #fff; }
+        .btn-warning:hover  { background: #D97706; }
+
+        .btn-danger   { background: var(--danger);  color: #fff; }
+        .btn-danger:hover   { background: var(--danger-dark); }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover { background: #E5E7EB; }
+
+        /* ── SUBMENÚ MASCOTA ── */
+        .submenu {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .6rem;
+        }
+
+        .submenu-btn {
+            padding: .45rem 1rem;
+            font-size: .85rem;
+            font-weight: 600;
+            border-radius: var(--radius);
+            text-decoration: none;
+            border: 1px solid var(--border);
+            color: var(--text);
+            background: var(--surface);
+            transition: background .15s, border-color .15s;
+            white-space: nowrap;
+        }
+
+        .submenu-btn:hover {
+            background: #EFF6FF;
+            border-color: #BFDBFE;
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+    <!-- ENCABEZADO -->
+    <div class="page-header">
+        <h1>Mascota <span>/ Panel</span></h1>
+        <a th:href="@{/mascota/lista}" class="nav-link">← Listado de mascotas</a>
+    </div>
+
+    <!-- BUSCAR MASCOTA -->
+    <div class="card">
+        <p class="section-title">Buscar mascota</p>
+        <form th:action="@{/mascota/buscar}" method="get" class="search-row">
+            <input type="number" name="id" placeholder="ID de la mascota" min="1" required/>
+            <button type="submit" class="btn btn-secondary">Buscar</button>
+        </form>
+    </div>
+
+    <!-- RESULTADO -->
+    <div class="resultado"
+         th:if="${resultado != null and !#strings.isEmpty(resultado)}"
+         th:text="${resultado}">
+    </div>
+
+    <!-- SUBMENÚ — solo si la mascota ya existe -->
+    <div class="card" th:if="${mascota != null and mascota.idMascota != null}">
+        <p class="section-title">Secciones de la mascota</p>
+        <div class="submenu">
+            <a th:href="@{/historial/ingresar(id=${mascota.idMascota})}"   class="submenu-btn">Historial médico</a>
+            <a th:href="@{/consulta/ingresar(id=${mascota.idMascota})}"    class="submenu-btn">Consultas</a>
+            <a th:href="@{/veterinario/ingresar(id=${mascota.idMascota})}" class="submenu-btn">Veterinarios</a>
+        </div>
+    </div>
+
+    <!-- FORMULARIO PRINCIPAL -->
+    <div class="card">
+        <p class="section-title">Datos de la mascota</p>
+
+        <form th:action="@{/mascota/procesar}" method="post" th:object="${mascota}">
+
+            <input type="hidden" name="idMascota" th:value="*{idMascota}"/>
+
+            <div class="form-grid">
+
+                <!-- Nombre -->
+                <div class="form-group full">
+                    <label for="nombre">Nombre</label>
+                    <input type="text"
+                           id="nombre"
+                           th:field="*{nombre}"
+                           th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'"
+                           placeholder="Nombre de la mascota"/>
+                    <span class="field-error"
+                          th:if="${#fields.hasErrors('nombre')}"
+                          th:errors="*{nombre}"></span>
+                </div>
+
+                <!-- Especie -->
+                <div class="form-group">
+                    <label for="especie">Especie</label>
+                    <select id="especie"
+                            th:field="*{especie}"
+                            th:classappend="${#fields.hasErrors('especie')} ? 'is-invalid'">
+                        <option value="">— Seleccione —</option>
+                        <option th:each="e : ${especieOptions}"
+                                th:value="${e}"
+                                th:text="${e}">
+                        </option>
+                    </select>
+                    <span class="field-error"
+                          th:if="${#fields.hasErrors('especie')}"
+                          th:errors="*{especie}"></span>
+                </div>
+
+                <!-- Raza -->
+                <div class="form-group">
+                    <label for="raza">Raza</label>
+                    <input type="text"
+                           id="raza"
+                           th:field="*{raza}"
+                           th:classappend="${#fields.hasErrors('raza')} ? 'is-invalid'"
+                           placeholder="Ej: Labrador"/>
+                    <span class="field-error"
+                          th:if="${#fields.hasErrors('raza')}"
+                          th:errors="*{raza}"></span>
+                </div>
+
+                <!-- Edad -->
+                <div class="form-group">
+                    <label for="edadAnios">Edad (años)</label>
+                    <input type="number"
+                           id="edadAnios"
+                           min="0"
+                           max="50"
+                           th:field="*{edadAnios}"
+                           th:classappend="${#fields.hasErrors('edadAnios')} ? 'is-invalid'"
+                           placeholder="Ej: 3"/>
+                    <span class="field-error"
+                          th:if="${#fields.hasErrors('edadAnios')}"
+                          th:errors="*{edadAnios}"></span>
+                </div>
+
+                <!-- Activo -->
+                <div class="form-group full">
+                    <label>Estado</label>
+                    <div class="checkbox-row">
+                        <input type="checkbox"
+                               id="activo"
+                               th:field="*{activo}"/>
+                        <span>Mascota activa</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- BOTONES -->
+            <div class="actions">
+
+                <button th:if="${botonIngresar}"
+                        type="submit"
+                        name="accion"
+                        value="ingresar"
+                        class="btn btn-primary">
+                    Registrar mascota
+                </button>
+
+                <button th:if="${editarYeliminar}"
+                        type="submit"
+                        name="accion"
+                        value="editar"
+                        class="btn btn-warning">
+                    Guardar cambios
+                </button>
+
+                <button th:if="${editarYeliminar}"
+                        type="submit"
+                        name="accion"
+                        value="eliminar"
+                        class="btn btn-danger"
+                        onclick="return confirm('¿Eliminar esta mascota? También se eliminará su historial y consultas.')">
+                    Eliminar
+                </button>
+
+            </div>
+
+        </form>
+    </div>
+
+    <!-- NAVEGACIÓN INFERIOR -->
+    <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+        <a th:href="@{/mascota/lista}" class="nav-link">← Listado de mascotas</a>
+        <a th:href="@{/}"             class="nav-link">Inicio</a>
+    </div>
+
+</div>
+
+</body>
+</html>
